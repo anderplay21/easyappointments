@@ -390,6 +390,7 @@ $lang['admin_delete'] = 'Admin Delete';
 $lang['options'] = 'Options';
 $lang['webhooks'] = 'Webhooks';
 $lang['webhooks_info'] = 'Webhooks enable you to send HTTP notifications to external web applications in response to various application events, such as the creation of an appointment or the removal of a customer.';
+$lang['webhooks_appointment_payload_info'] = 'Appointment webhooks include the appointment details along with the related customer, provider and service records (including their phone numbers), so that external applications can send notifications without additional API requests.';
 $lang['integrations_info'] = 'Integrations enable you to make third-party connections with external applications and APIs.';
 $lang['configure'] = 'Configure';
 $lang['google_analytics'] = 'Google Analytics';

@@ -124,6 +124,10 @@
                         </div>
                     <?php endforeach; ?>
                 </div>
+
+                <div class="form-text">
+                    <?= lang('webhooks_appointment_payload_info') ?>
+                </div>
             </div>
 
             <div>

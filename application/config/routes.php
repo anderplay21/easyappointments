@@ -150,6 +150,8 @@ if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'OPTIONS
 
 route_api_resource($route, 'appointments', 'api/v1/');
 
+$route['api/v1/appointments/(:num)/status']['put'] = 'api/v1/appointments_api_v1/status/$1';
+
 route_api_resource($route, 'admins', 'api/v1/');
 
 route_api_resource($route, 'service_categories', 'api/v1/');

@@ -3,6 +3,17 @@
 This file contains the code changes that were introduced into each release (starting from v1.1.0) so that is easy for
 developers to maintain and readjust their custom modifications on the main project codebase.
 
+## [Unreleased]
+
+### Added
+
+- A dedicated REST API endpoint for updating only the status of an appointment (PUT /api/v1/appointments/{id}/status)
+- Appointment webhook payloads now include the related customer, provider and service records (including their phone numbers), so that external applications can send notifications without additional API requests
+
+### Changed
+
+- Creating an appointment through the REST API now rejects times that conflict with another appointment of the same provider
+
 ## [1.6.1] - 2026-10-12
 
 ### Added

@@ -486,7 +486,7 @@ class Calendar extends EA_Controller
                 );
             }
 
-            $this->webhooks_client->trigger(WEBHOOK_APPOINTMENT_SAVE, $appointment);
+            $this->webhooks_client->trigger_appointment(WEBHOOK_APPOINTMENT_SAVE, $appointment);
 
             json_response([
                 'success' => true,
@@ -568,7 +568,7 @@ class Calendar extends EA_Controller
 
             $this->synchronization->sync_appointment_deleted($appointment, $provider);
 
-            $this->webhooks_client->trigger(WEBHOOK_APPOINTMENT_DELETE, $appointment);
+            $this->webhooks_client->trigger_appointment(WEBHOOK_APPOINTMENT_DELETE, $appointment);
 
             json_response([
                 'success' => true,

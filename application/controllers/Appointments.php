@@ -182,7 +182,7 @@ class Appointments extends EA_Controller
 
             $appointment = $this->appointments_model->find($appointment_id);
 
-            $this->webhooks_client->trigger(WEBHOOK_APPOINTMENT_SAVE, $appointment);
+            $this->webhooks_client->trigger_appointment(WEBHOOK_APPOINTMENT_SAVE, $appointment);
 
             json_response([
                 'success' => true,
@@ -303,7 +303,7 @@ class Appointments extends EA_Controller
 
             $this->appointments_model->delete($appointment_id);
 
-            $this->webhooks_client->trigger(WEBHOOK_APPOINTMENT_DELETE, $appointment);
+            $this->webhooks_client->trigger_appointment(WEBHOOK_APPOINTMENT_DELETE, $appointment);
 
             json_response([
                 'success' => true,

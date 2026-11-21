@@ -220,6 +220,17 @@ class Appointments_api_v1 extends EA_Controller
                 $appointment['end_datetime'] = $this->appointments_model->calculate_end_datetime($appointment);
             }
 
+            // Make sure that the provider has no conflicting appointment for the requested period.
+            if (
+                $this->appointments_model->has_provider_conflict(
+                    (int) $appointment['id_users_provider'],
+                    (string) $appointment['start_datetime'],
+                    (string) $appointment['end_datetime'],
+                )
+            ) {
+                throw new InvalidArgumentException('The provider has a conflicting appointment for the selected time.');
+            }
+
             $appointment_id = $this->appointments_model->save($appointment);
 
             $created_appointment = $this->appointments_model->find($appointment_id);
@@ -273,7 +284,7 @@ class Appointments_api_v1 extends EA_Controller
             $manage_mode,
         );
 
-        $this->webhooks_client->trigger(WEBHOOK_APPOINTMENT_SAVE, $appointment);
+        $this->webhooks_client->trigger_appointment(WEBHOOK_APPOINTMENT_SAVE, $appointment);
     }
 
     /**
@@ -302,6 +313,56 @@ class Appointments_api_v1 extends EA_Controller
             $appointment['id'] = $id;
 
             $appointment_id = $this->appointments_model->save($appointment);
+
+            $updated_appointment = $this->appointments_model->find($appointment_id);
+
+            $this->notify_and_sync_appointment($updated_appointment, 'update');
+
+            $this->appointments_model->api_encode($updated_appointment);
+
+            json_response($updated_appointment);
+        } catch (Throwable $e) {
+            json_exception($e);
+        }
+    }
+
+    /**
+     * Update the status of an appointment.
+     *
+     * @param int $id Appointment ID.
+     */
+    public function status(int $id): void
+    {
+        try {
+            $occurrences = $this->appointments_model->get(['id' => $id]);
+
+            if (empty($occurrences)) {
+                response('', 404);
+
+                return;
+            }
+
+            $appointment = request();
+
+            if (empty($appointment['status']) || !is_string($appointment['status'])) {
+                throw new InvalidArgumentException('The status field is required and must be a string.');
+            }
+
+            $status_options = json_decode((string) setting('appointment_status_options', '[]'), true) ?: [];
+
+            if (!in_array($appointment['status'], $status_options, true)) {
+                throw new InvalidArgumentException(
+                    'The provided appointment status is not valid: ' . (string) $appointment['status'],
+                );
+            }
+
+            $update = $occurrences[0];
+
+            $update['id'] = $id;
+
+            $update['status'] = $appointment['status'];
+
+            $appointment_id = $this->appointments_model->save($update);
 
             $updated_appointment = $this->appointments_model->find($appointment_id);
 
@@ -363,7 +424,7 @@ class Appointments_api_v1 extends EA_Controller
                 $settings,
             );
 
-            $this->webhooks_client->trigger(WEBHOOK_APPOINTMENT_DELETE, $deleted_appointment);
+            $this->webhooks_client->trigger_appointment(WEBHOOK_APPOINTMENT_DELETE, $deleted_appointment);
 
             response('', 204);
         } catch (Throwable $e) {
