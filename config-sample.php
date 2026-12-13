@@ -53,4 +53,12 @@ class Config
     // const GOOGLE_SYNC_FEATURE = false;
     // const GOOGLE_CLIENT_ID = '';
     // const GOOGLE_CLIENT_SECRET = '';
+
+    // ------------------------------------------------------------------------
+    // SINGLE SIGN-ON (Optional)
+    // ------------------------------------------------------------------------
+    // Secret shared with an external application that signs users in through the /sso endpoint with signed,
+    // single use tokens. Leave it empty (or undefined) to disable the endpoint.
+    //
+    // const SSO_SECRET = '';
 }

@@ -7,6 +7,7 @@ developers to maintain and readjust their custom modifications on the main proje
 
 ### Added
 
+- A single sign-on endpoint (/sso) that signs a user in from a signed, single use, short-lived token issued by a trusted external application, enabled by the SSO_SECRET setting
 - A dedicated REST API endpoint for updating only the status of an appointment (PUT /api/v1/appointments/{id}/status)
 - Appointment webhook payloads now include the related customer, provider and service records (including their phone numbers), so that external applications can send notifications without additional API requests
 

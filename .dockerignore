@@ -1,0 +1,40 @@
+# Control de versiones
+.git
+.github
+
+# Dependencias locales (se instalan dentro de la imagen)
+node_modules
+vendor
+
+# Artefactos compilados (se regeneran con gulp en el stage de assets)
+assets/vendor
+
+# Archivos locales / secretos (config.php lo genera el entrypoint)
+config.php
+*.log
+
+# Contenido transitorio de storage (se conservan .htaccess e index.html)
+storage/cache/*
+!storage/cache/.htaccess
+!storage/cache/index.html
+storage/logs/*
+!storage/logs/.htaccess
+!storage/logs/index.html
+storage/sessions/*
+!storage/sessions/.htaccess
+!storage/sessions/index.html
+
+# Entorno de desarrollo (no va en la imagen de producción)
+docker/mysql
+docker/php-fpm
+docker/nginx
+docker-compose.yml
+docker-compose.override.yml
+docs
+tests
+.run
+
+# Utilidades de desarrollo
+build
+*.zip
+.DS_Store

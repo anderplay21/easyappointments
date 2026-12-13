@@ -1,0 +1,9 @@
+# Local development override (not committed): keep vendor/ on a native Linux volume, because
+# extracting large Composer packages through the Windows bind mount is extremely slow.
+services:
+    php-fpm:
+        volumes:
+            - 'ea-vendor:/var/www/html/vendor'
+
+volumes:
+    ea-vendor:

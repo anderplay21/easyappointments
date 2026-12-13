@@ -77,7 +77,42 @@ class Accounts
             );
         }
 
-        $user = $this->CI->users_model->find($user_settings['id_users']);
+        return $this->build_session_data((int) $user_settings['id_users'], $username);
+    }
+
+    /**
+     * Get the session data of an existing account without checking its password.
+     *
+     * Only for trusted flows that already authenticated the request by other means (e.g. the signed SSO token).
+     *
+     * @param string $username Username.
+     *
+     * @return array|null Returns an associative array with the PHP session data or NULL if the account does not exist.
+     * @throws Exception
+     */
+    public function get_session_data(string $username): ?array
+    {
+        $user_settings = $this->CI->db->get_where('user_settings', ['username' => $username])->row_array();
+
+        if (empty($user_settings)) {
+            return null;
+        }
+
+        return $this->build_session_data((int) $user_settings['id_users'], $username);
+    }
+
+    /**
+     * Build the PHP session data of a user.
+     *
+     * @param int $user_id User ID.
+     * @param string $username Username.
+     *
+     * @return array Returns an associative array with the PHP session data.
+     * @throws Exception
+     */
+    private function build_session_data(int $user_id, string $username): array
+    {
+        $user = $this->CI->users_model->find($user_id);
 
         $role = $this->CI->roles_model->find($user['id_roles']);
 
