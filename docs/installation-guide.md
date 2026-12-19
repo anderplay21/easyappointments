@@ -8,7 +8,7 @@ Easy!Appointments runs on a web server, just like a regular website. Before you 
 
 - **Apache** (v2.4 or newer) — the web server software
 - **PHP** (v8.2 or newer) — the programming language that runs the app
-- **MySQL** (v5.7 or newer) — the database that stores your data
+- **MySQL** (v5.7 or newer) — the database that stores your data. PostgreSQL (v13 or newer) also works, see [PostgreSQL](postgresql.md)
 
 Most web hosting companies already include all three. If you're installing on your own computer, use a free bundle like [XAMPP](https://www.apachefriends.org/), [MAMP](https://www.mamp.info/), or [WAMP](https://www.wampserver.com/) — they install everything for you.
 
@@ -18,7 +18,7 @@ If you plan to use Google Calendar sync, you'll also need the **php_curl** PHP e
 
 ### 1. Create a Database
 
-You need a MySQL database to store appointment data. If your hosting plan includes one, use that. Otherwise, create a new one through your hosting control panel (e.g. cPanel or phpMyAdmin). Write down the **database name**, **username**, and **password** — you'll need them soon.
+You need a MySQL database to store appointment data (or a PostgreSQL one, see [PostgreSQL](postgresql.md)). If your hosting plan includes one, use that. Otherwise, create a new one through your hosting control panel (e.g. cPanel or phpMyAdmin). Write down the **database name**, **username**, and **password** — you'll need them soon.
 
 ### 2. Upload the Files
 
@@ -45,6 +45,7 @@ Open the `config.php` file in the root folder and fill in:
 - **DB_NAME** — your database name
 - **DB_USERNAME** — your database username
 - **DB_PASSWORD** — your database password
+- **DB_DRIVER** — only for PostgreSQL: set it to `postgre` (leave it out for MySQL)
 
 You can also add Google Calendar API keys here if you want to use that feature later.
 

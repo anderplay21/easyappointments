@@ -1,6 +1,6 @@
 # Docker
 
-Docker lets you run Easy!Appointments on your computer without installing Apache, PHP, or MySQL manually. Everything runs inside containers — isolated mini-environments that are easy to start and stop.
+Docker lets you run Easy!Appointments on your computer without installing Apache, PHP, or a database manually. Everything runs inside containers — isolated mini-environments that are easy to start and stop.
 
 ## Getting Started
 
@@ -28,6 +28,8 @@ class Config {
 }
 ```
 
+   To use PostgreSQL instead of MySQL, add `const DB_DRIVER = 'postgre';` and set `DB_HOST` to `postgres`. The `postgres` service uses the same database name, user and password.
+
 4. Start everything with:
 
 ```bash
@@ -44,6 +46,7 @@ Once running, you can access these services in your browser:
 |---------|-----|-------------|
 | **Easy!Appointments** | http://localhost | (your admin account) |
 | **phpMyAdmin** (database manager) | http://localhost:8080 | `root` / `secret` |
+| **PostgreSQL** (alternative database) | `localhost:5432` (`POSTGRES_PORT`) | `user` / `password` |
 | **Mailpit** (email testing) | http://localhost:8025 | (no login needed) |
 | **Baikal** (CalDAV testing) | http://localhost:8100 | `admin` / `admin` |
 | **phpLDAPadmin** (LDAP testing) | http://localhost:8200 | `cn=admin,dc=example,dc=org` / `admin` |
@@ -66,7 +69,21 @@ The `baikal` host resolves to a private address, so the connection dialog asks y
 
 OpenLDAP runs on the `openldap` container (ports `389` and `636`). You can manage it through phpLDAPadmin at http://localhost:8200.
 
-> **Note:** This Docker setup is for **development only**. Don't use it in production. For a production Docker image, see: https://github.com/alextselegidis/easyappointments-docker
+> **Note:** The `docker compose` setup above is for **development only**. Don't use it in production. For production, use the image below or the official one at https://github.com/alextselegidis/easyappointments-docker
+
+## Production Image
+
+The `Dockerfile` at the root of the repository builds a production image (PHP with Apache, no Xdebug):
+
+```bash
+docker build -t easyappointments .
+```
+
+The container writes `config.php` from environment variables on every start: `BASE_URL`, `DEBUG_MODE`, `DB_DRIVER`, `DB_HOST`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `SSO_SECRET`, the `GOOGLE_*` and the `MAIL_*` ones.
+
+- `DB_DRIVER` defaults to `mysqli`. Set it to `postgre` to use PostgreSQL.
+- The image has the `pgsql` and `mysqli` PHP extensions, and the PostgreSQL 16 client for `console backup`.
+- If your PostgreSQL server has another major version, build with `--build-arg PG_CLIENT_VERSION=<version>`, so `pg_dump` matches the server.
 
 *This document applies to Easy!Appointments v1.6.1.*
 

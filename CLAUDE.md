@@ -26,8 +26,11 @@ CodeIgniter 3 in `system/`, which is framework code and should not be edited.
 ## Conventions
 
 - Configuration lives in `config.php` (copy of `config-sample.php`), not in environment variables.
+- The database is MySQL (`mysqli`) or PostgreSQL (`postgre`, chosen with `DB_DRIVER`). Code and migrations from 070 on
+  must work on both: use the query builder, `escape_identifiers()` instead of backticks, single-quoted SQL strings. See
+  `docs/postgresql.md`.
 - Console commands run through `php index.php console <command>`: `install`, `migrate`, `seed`, `backup`, `sync`,
-  `cleanup`, `help`.
+  `cleanup`, `import_mysql`, `help`.
 - Compiled `*.min.js` and `*.min.css` files are committed. Run `npm start` (gulp watch) or `npm run build` after
   touching sources, and commit both the source and the generated file.
 - Formatting is Prettier (`printWidth` 120, 4 spaces, single quotes) plus `.editorconfig`. Match the file you edit.

@@ -6,6 +6,7 @@ Welcome to the documentation pages of Easy!Appointments. Navigate through the av
 - [Update](update-guide.md)
 - [Docker](docker.md)
 - [Console](console.md)
+- [PostgreSQL](postgresql.md)
 - [REST API](rest-api.md)
 - [Google Calendar Sync](google-calendar-sync.md)
 - [CalDAV Calendar Sync](caldav-calendar-sync.md)
