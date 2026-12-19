@@ -29,6 +29,19 @@
   <a href="#license">License</a>
 </p>
 
+> **This is a modified fork, not the official Easy!Appointments.** It is based on Easy!Appointments v1.6.1 by Alex
+> Tselegidis ([original project](https://github.com/alextselegidis/easyappointments)) and adapted for a barbershop.
+> Main changes:
+>
+> - 2026-11-21: appointment status endpoint in the REST API and appointment webhooks with the customer, provider and
+>   service records.
+> - 2026-12-13: single sign-on endpoint (`/sso`) for a trusted external application, and a production Docker image.
+> - 2026-12-19: PostgreSQL support as an alternative to MySQL, and the `import_mysql` console command to move an
+>   installation ([docs/postgresql.md](docs/postgresql.md)).
+>
+> The full list is in [CHANGELOG.md](CHANGELOG.md). This fork is distributed under the same GPL-3.0 license
+> ([LICENSE](LICENSE)).
+
 ---
 
 <p align="center">
