@@ -11,6 +11,7 @@ developers to maintain and readjust their custom modifications on the main proje
 - A dedicated REST API endpoint for updating only the status of an appointment (PUT /api/v1/appointments/{id}/status)
 - Appointment webhook payloads now include the related customer, provider and service records (including their phone numbers), so that external applications can send notifications without additional API requests
 - PostgreSQL can be used as the database instead of MySQL by setting DB_DRIVER to 'postgre' in config.php, with searches that still ignore case and accents, case-insensitive logins and customer emails, and backups made with pg_dump
+- A console command (php index.php console import_mysql) that copies all the data of a MySQL installation into a new PostgreSQL database, keeping every record ID and checking every row before committing
 
 ### Changed
 
