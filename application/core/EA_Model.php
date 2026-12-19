@@ -239,14 +239,8 @@ class EA_Model extends CI_Model
                 continue; // Skip invalid column names
             }
 
-            // Add backticks (or quotes) around column name
-            // Handle table.column format
-            if (strpos($column, '.') !== false) {
-                $column_parts = explode('.', $column);
-                $column = '`' . $column_parts[0] . '`.`' . $column_parts[1] . '`';
-            } else {
-                $column = '`' . $column . '`';
-            }
+            // Quote the column name with the identifier quote of the database driver (also handles table.column).
+            $column = $this->db->escape_identifiers($column);
 
             if ($direction === 'ASC' || $direction === 'DESC') {
                 $quoted_parts[] = $column . ' ' . $direction;

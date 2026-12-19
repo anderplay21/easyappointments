@@ -152,17 +152,17 @@ class Cleanup
         $query = $db->query(
             "
             SELECT DISTINCT c.id, c.email
-            FROM `" .
-                $db->dbprefix('users') .
-                "` c
-            INNER JOIN `" .
-                $db->dbprefix('roles') .
-                "` r ON r.id = c.id_roles AND r.slug = 'customer'
+            FROM " .
+                $db->escape_identifiers($db->dbprefix('users')) .
+                " c
+            INNER JOIN " .
+                $db->escape_identifiers($db->dbprefix('roles')) .
+                " r ON r.id = c.id_roles AND r.slug = 'customer'
             WHERE c.id NOT IN (
                 SELECT DISTINCT id_users_customer
-                FROM `" .
-                $db->dbprefix('appointments') .
-                "`
+                FROM " .
+                $db->escape_identifiers($db->dbprefix('appointments')) .
+                "
                 WHERE end_datetime >= ? AND id_users_customer IS NOT NULL
             )
             AND c.create_datetime < ?

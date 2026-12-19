@@ -49,18 +49,21 @@
 $active_group = 'default';
 $query_builder = true;
 
+// "mysqli" (MySQL / MariaDB, the default) or "postgre" (PostgreSQL).
+$db_driver = defined('Config::DB_DRIVER') ? (string) constant('Config::DB_DRIVER') : 'mysqli';
+
 $db['default']['hostname'] = Config::DB_HOST;
 $db['default']['username'] = Config::DB_USERNAME;
 $db['default']['password'] = Config::DB_PASSWORD;
 $db['default']['database'] = Config::DB_NAME;
-$db['default']['dbdriver'] = 'mysqli';
+$db['default']['dbdriver'] = $db_driver;
 $db['default']['dbprefix'] = 'ea_';
 $db['default']['pconnect'] = false;
 $db['default']['db_debug'] = true;
 $db['default']['cache_on'] = false;
 $db['default']['cachedir'] = '';
-$db['default']['char_set'] = 'utf8mb4';
-$db['default']['dbcollat'] = 'utf8mb4_unicode_ci';
+$db['default']['char_set'] = $db_driver === 'postgre' ? 'utf8' : 'utf8mb4';
+$db['default']['dbcollat'] = $db_driver === 'postgre' ? '' : 'utf8mb4_unicode_ci';
 $db['default']['swap_pre'] = '';
 $db['default']['autoinit'] = true;
 $db['default']['stricton'] = false;

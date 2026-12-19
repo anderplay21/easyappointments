@@ -43,6 +43,12 @@ class Config
     const DB_USERNAME = 'user';
     const DB_PASSWORD = 'password';
 
+    // Database driver: 'mysqli' for MySQL / MariaDB (default when not defined) or 'postgre' for PostgreSQL. With
+    // PostgreSQL, the user needs permission to create the "citext" and "unaccent" extensions in the database (the
+    // owner of the database has it).
+    //
+    // const DB_DRIVER = 'mysqli';
+
     // ------------------------------------------------------------------------
     // GOOGLE CALENDAR SYNC (Optional - can also be configured via UI)
     // ------------------------------------------------------------------------

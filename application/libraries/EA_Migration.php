@@ -52,4 +52,14 @@ class EA_Migration extends CI_Migration
     {
         return $this->_get_version();
     }
+
+    /**
+     * Record a migration version without running any migration (used by the PostgreSQL baseline schema).
+     *
+     * @param int $version Migration version.
+     */
+    public function set_version(int $version): void
+    {
+        $this->_update_version($version);
+    }
 }

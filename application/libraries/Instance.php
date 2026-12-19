@@ -48,6 +48,12 @@ class Instance
      */
     public function migrate(string $type = ''): void
     {
+        if ($this->CI->db->dbdriver === 'postgre') {
+            $this->migrate_postgres($type);
+
+            return;
+        }
+
         $current_version = $this->CI->migration->current_version();
 
         if ($type === 'up') {
@@ -68,6 +74,81 @@ class Instance
 
         if ($type === 'fresh' && !$this->CI->migration->version(0)) {
             show_error($this->CI->migration->error_string());
+        }
+
+        if ($this->CI->migration->latest() === false) {
+            show_error($this->CI->migration->error_string());
+        }
+    }
+
+    /**
+     * Migrate a PostgreSQL database.
+     *
+     * The MySQL migrations up to the baseline version are replaced by the Postgres_schema library, the ones after it
+     * run as usual.
+     *
+     * @param string $type Provide "fresh" to drop the tables and start from the beginning or "up"/"down" to step.
+     */
+    protected function migrate_postgres(string $type = ''): void
+    {
+        $this->CI->load->library('postgres_schema');
+
+        $baseline_version = Postgres_schema::BASELINE_VERSION;
+
+        $current_version = $this->CI->migration->current_version();
+
+        if ($type === 'fresh') {
+            if ($current_version > $baseline_version && !$this->CI->migration->version($baseline_version)) {
+                show_error($this->CI->migration->error_string());
+            }
+
+            $this->CI->postgres_schema->drop();
+
+            $this->CI->migration->set_version(0);
+
+            $current_version = 0;
+        }
+
+        if ($current_version > 0 && $current_version < $baseline_version) {
+            show_error(
+                'The PostgreSQL database is at migration ' .
+                    $current_version .
+                    ', but only versions from ' .
+                    $baseline_version .
+                    ' on are supported. Run "php index.php console migrate fresh" on an empty database.',
+            );
+        }
+
+        if ($type === 'down') {
+            if ($current_version - 1 < $baseline_version) {
+                show_error('PostgreSQL databases cannot be migrated below version ' . $baseline_version . '.');
+            }
+
+            if (!$this->CI->migration->version($current_version - 1)) {
+                show_error($this->CI->migration->error_string());
+            }
+
+            return;
+        }
+
+        if ($current_version === 0) {
+            $this->CI->postgres_schema->create();
+
+            $this->CI->migration->set_version($baseline_version);
+
+            if ($type === 'up') {
+                return;
+            }
+
+            $current_version = $baseline_version;
+        }
+
+        if ($type === 'up') {
+            if (!$this->CI->migration->version($current_version + 1)) {
+                show_error($this->CI->migration->error_string());
+            }
+
+            return;
         }
 
         if ($this->CI->migration->latest() === false) {
@@ -172,10 +253,65 @@ class Instance
             throw new RuntimeException('The backup path is not writable: ' . $path);
         }
 
-        $contents = $this->CI->dbutil->backup();
+        // CodeIgniter can only back up MySQL databases, PostgreSQL ones are dumped with pg_dump.
+        $contents =
+            $this->CI->db->dbdriver === 'postgre' ? gzencode($this->dump_postgres()) : $this->CI->dbutil->backup();
 
         $filename = 'easyappointments-backup-' . date('Y-m-d-His') . '.gz';
 
         write_file(rtrim($path, '/') . '/' . $filename, $contents);
+    }
+
+    /**
+     * Dump the PostgreSQL database as plain SQL with pg_dump (from the PostgreSQL client tools).
+     *
+     * @return string Returns the SQL dump.
+     *
+     * @throws RuntimeException
+     */
+    protected function dump_postgres(): string
+    {
+        $db = $this->CI->db;
+
+        $command = [
+            'pg_dump',
+            '--no-owner',
+            '--no-privileges',
+            '--username=' . $db->username,
+            '--dbname=' . $db->database,
+        ];
+
+        if (!empty($db->hostname)) {
+            $command[] = '--host=' . $db->hostname;
+        }
+
+        if (!empty($db->port)) {
+            $command[] = '--port=' . $db->port;
+        }
+
+        // Pass the password in the environment, so that it does not show up in the process list.
+        $environment = array_merge(getenv(), ['PGPASSWORD' => (string) $db->password]);
+
+        $process = @proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, $environment);
+
+        if (!is_resource($process)) {
+            throw new RuntimeException(
+                'Could not run pg_dump, make sure that the PostgreSQL client tools are installed.',
+            );
+        }
+
+        $dump = stream_get_contents($pipes[1]);
+
+        $errors = stream_get_contents($pipes[2]);
+
+        fclose($pipes[1]);
+
+        fclose($pipes[2]);
+
+        if (proc_close($process) !== 0 || $dump === false || $dump === '') {
+            throw new RuntimeException('The pg_dump backup failed: ' . trim((string) $errors));
+        }
+
+        return $dump;
     }
 }
