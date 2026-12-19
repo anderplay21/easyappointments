@@ -28,12 +28,22 @@ RUN npx gulp compile
 # -----------------------------------------------------------------------------
 FROM php:8.5-apache
 
-# Extensiones PHP y certificados CA (misma receta que la imagen oficial 1.6.1)
+# Versión mayor del cliente de PostgreSQL (pg_dump para "console backup"). Debe coincidir con la del servidor: un
+# pg_dump más nuevo genera respaldos que un servidor más viejo no restaura limpio.
+ARG PG_CLIENT_VERSION=16
+
+# Extensiones PHP (misma receta que la imagen oficial 1.6.1, más pgsql y sin xdebug, que es solo para desarrollo),
+# cliente de PostgreSQL desde el repositorio oficial (apt.postgresql.org) y certificados CA
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libfreetype-dev libjpeg62-turbo-dev libpng-dev unzip wget \
     && curl -sSL https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions -o - | sh -s \
-        curl gd intl ldap mbstring mysqli xdebug odbc pdo pdo_mysql xml zip exif gettext bcmath csv event imap inotify mcrypt redis \
-    && docker-php-ext-enable xdebug \
+        curl gd intl ldap mbstring mysqli pgsql odbc pdo pdo_mysql xml zip exif gettext bcmath csv event imap inotify mcrypt redis \
+    && install -d /usr/share/postgresql-common/pgdg \
+    && curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+    && . /etc/os-release \
+    && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends postgresql-client-${PG_CLIENT_VERSION} \
     && wget -qO /usr/local/share/ca-certificates/isrg-root-yr.crt https://letsencrypt.org/certs/gen-y/root-yr.pem \
     && wget -qO /usr/local/share/ca-certificates/isrg-root-ye.crt https://letsencrypt.org/certs/gen-y/root-ye.pem \
     && update-ca-certificates \
@@ -50,6 +60,7 @@ WORKDIR /var/www/html
 ENV BASE_URL=http://localhost \
     LANGUAGE=english \
     DEBUG_MODE=FALSE \
+    DB_DRIVER=mysqli \
     DB_HOST=db \
     DB_NAME=easyappointments \
     DB_USERNAME=root \

@@ -29,6 +29,7 @@ class Config {
     const BASE_URL              = '${BASE_URL}';
     const LANGUAGE              = '${LANGUAGE}';
     const DEBUG_MODE            = ${DEBUG_MODE};
+    const DB_DRIVER             = '${DB_DRIVER:-mysqli}';
     const DB_HOST               = '${DB_HOST}';
     const DB_NAME               = '${DB_NAME}';
     const DB_USERNAME           = '${DB_USERNAME}';

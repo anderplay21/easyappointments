@@ -37,6 +37,18 @@ services:
         ports:
             - '${MYSQL_PORT:-3306}:3306'
 
+    # PostgreSQL alternative to the mysql service: set DB_DRIVER = 'postgre' and DB_HOST = 'postgres' in config.php.
+    postgres:
+        image: 'postgres:16'
+        volumes:
+            - 'postgres-data:/var/lib/postgresql/data'
+        environment:
+            - POSTGRES_DB=easyappointments
+            - POSTGRES_USER=user
+            - POSTGRES_PASSWORD=password
+        ports:
+            - '${POSTGRES_PORT:-5432}:5432'
+
     phpmyadmin:
         image: 'phpmyadmin:5.2.1'
         ports:
@@ -101,3 +113,6 @@ services:
             - PHPLDAPADMIN_HTTPS=false
         depends_on:
             - openldap
+
+volumes:
+    postgres-data:
