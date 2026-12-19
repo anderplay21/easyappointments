@@ -390,6 +390,7 @@ $lang['admin_delete'] = 'Eliminar administrador';
 $lang['options'] = 'Opciones';
 $lang['webhooks'] = 'Webhooks';
 $lang['webhooks_info'] = 'Webhooks permiten enviar notificaciones HTTP a aplicaciones webs externas en respuestas de eventos de tu aplicación, como la creación de una cita o la eliminación de un cliente.';
+$lang['webhooks_appointment_payload_info'] = 'Los webhooks de citas incluyen los datos de la cita junto con los registros relacionados del cliente, del proveedor y del servicio (incluidos sus números de teléfono), para que las aplicaciones externas puedan enviar notificaciones sin solicitudes adicionales a la API.';
 $lang['integrations_info'] = 'Las integraciones permiten conectar con aplicaciones externas y APIs de terceros.';
 $lang['configure'] = 'Configurar';
 $lang['google_analytics'] = 'Google Analytics';
